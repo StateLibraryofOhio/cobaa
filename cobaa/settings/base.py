@@ -120,3 +120,25 @@ SESSION_COOKIE_AGE = 15780000
 
 # Django-Filter Settings
 FILTERS_EMPTY_CHOICE_LABEL = 'All Books'
+
+# Admin URL: set DJANGO_ADMIN_URL in the App Service settings to a hard-to-guess path
+# (e.g. "manage-7f3k9q/") so scanners probing /admin/ don't find the login page.
+ADMIN_URL = (os.environ.get('DJANGO_ADMIN_URL', '').strip('/') or 'admin') + '/'
+
+# Logging: don't log "Not Found" warnings for 404s (mostly bots probing paths like
+# /phpmyadmin or /wp-login.php). Real errors (5xx) are still logged.
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'filters': {
+        'skip_404': {
+            '()': 'django.utils.log.CallbackFilter',
+            'callback': lambda record: getattr(record, 'status_code', None) != 404,
+        },
+    },
+    'loggers': {
+        'django.request': {
+            'filters': ['skip_404'],
+        },
+    },
+}
