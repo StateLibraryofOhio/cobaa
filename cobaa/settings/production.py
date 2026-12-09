@@ -32,13 +32,13 @@ DATABASES = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': db_name,
         'OPTIONS': {
-            'timeout': 30,
+            'timeout': 15,
+            'transaction_mode': 'IMMEDIATE',
             'init_command': '''
                 PRAGMA journal_mode=DELETE;
-                PRAGMA synchronous=NORMAL;
+                PRAGMA synchronous=FULL;
                 PRAGMA cache_size=-64000;
                 PRAGMA temp_store=MEMORY;
-                PRAGMA mmap_size=268435456;
                 PRAGMA optimize;
             '''
         }
