@@ -11,6 +11,35 @@
   <link href="{% static 'css/style.css' %}" rel="stylesheet">
 
   <title>COBAA</title>
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <script>
+      // Single source of the CSRF token for scripts, independent of any form on the page.
+      function getCsrfToken() {
+          return document.querySelector('meta[name="csrf-token"]').content;
+      }
+
+      // Show a one-off error toast (same look as server-side messages in toast.html).
+      function showErrorToast(text) {
+          let container = document.querySelector('#toast .toast-container');
+          if (!container) {
+              container = document.createElement('div');
+              container.className = 'toast-container bg-dark';
+              document.getElementById('toast').appendChild(container);
+          }
+          const toast = document.createElement('div');
+          toast.className = 'toast text-white bg-dark top-0 end-0';
+          toast.setAttribute('role', 'alert');
+          toast.setAttribute('aria-live', 'assertive');
+          toast.setAttribute('aria-atomic', 'true');
+          toast.innerHTML = '<div class="toast-header text-white bg-dark"><i class="lni lni-warning"></i>' +
+              '<div class="me-auto"></div>' +
+              '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button></div>';
+          toast.querySelector('.me-auto').textContent = '\u00a0' + text;
+          container.appendChild(toast);
+          toast.addEventListener('hidden.bs.toast', () => toast.remove());
+          new bootstrap.Toast(toast, {animation: true, autohide: true, delay: 4000}).show();
+      }
+  </script>
   {% block head %}{% endblock %}
 </head>
 <body>
@@ -113,7 +142,7 @@
  <script src="https://unpkg.com/htmx.org@1.5.0"></script>
 <script>
     document.body.addEventListener('htmx:configRequest', (event) => {
-        event.detail.headers['X-CSRFToken'] = '{{ csrf_token }}';
+        event.detail.headers['X-CSRFToken'] = getCsrfToken();
 
         htmx.onLoad(function (target) {
             showToasts();

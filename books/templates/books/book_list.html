@@ -255,8 +255,9 @@
                 modal.hide();
                 fetch(pendingRemoveUrl, {
                     method: 'POST',
-                    headers: {'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value}
-                }).then(() => {
+                    headers: {'X-CSRFToken': getCsrfToken()}
+                }).then((response) => {
+                    if (!response.ok) throw new Error('Remove failed: HTTP ' + response.status);
                     if (!pendingRemoveRow) return;
                     const form = pendingRemoveRow.querySelector('.add-to-cart-form');
                     if (!form) return;
@@ -292,6 +293,10 @@
                     bindBookListCartControls();
                     // Update the navbar cart total
                     htmx.trigger(document.body, 'updateTotal');
+                }).catch((error) => {
+                    // Leave the row as-is so it still matches the cart on the server.
+                    console.error(error);
+                    showErrorToast('That title could not be removed. Please refresh the page and try again.');
                 });
             });
         });
