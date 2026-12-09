@@ -11,6 +11,12 @@ if IS_AZURE:
         'https://' + os.environ['WEBSITE_HOSTNAME'],
         'https://cobaa.library.ohio.gov'
     ]
+    # HTTPS-only cookies. (HTTP->HTTPS redirect is done by App Service "HTTPS Only".)
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Tell browsers to use HTTPS only. Start short (1 hour); raise to 31536000 (1 year)
+    # once confirmed nothing breaks. Browsers remember this for the full duration.
+    SECURE_HSTS_SECONDS = 3600
 else:
     ALLOWED_HOSTS = ['127.0.0.1', 'localhost']
     CSRF_TRUSTED_ORIGINS = ['http://127.0.0.1', 'http://localhost']

@@ -12,11 +12,9 @@ class Cart(object):
         :param request
         """
         self.session = request.session
-        cart = self.session.get(settings.CART_SESSION_ID)
-        if not cart:
-            # save an empty cart in the session
-            cart = self.session[settings.CART_SESSION_ID] = {}
-        self.cart = cart
+        # Read only: an empty cart is not written to the session, so browsing
+        # without adding titles creates no session row and no session cookie.
+        self.cart = self.session.get(settings.CART_SESSION_ID, {})
 
     def add(self, book, quantity=1, override_quantity=False):
         """
@@ -39,9 +37,9 @@ class Cart(object):
         self.save()
 
     def clear(self):
-        # remove cart from session
-        del self.session[settings.CART_SESSION_ID]
-        self.save()
+        # remove cart from session (safe if there never was one)
+        self.session.pop(settings.CART_SESSION_ID, None)
+        self.cart = {}
 
     def remove(self, book):
         """
@@ -68,8 +66,12 @@ class Cart(object):
             self.save()
 
     def save(self):
-        # mark the session as "modified" to make sure it gets saved
-        self.session.modified = True
+        # store the cart in the session (assignment marks it as modified);
+        # an emptied cart is removed rather than stored as {}
+        if self.cart:
+            self.session[settings.CART_SESSION_ID] = self.cart
+        else:
+            self.session.pop(settings.CART_SESSION_ID, None)
 
     def get_quantity(self, book_id):
         """
@@ -85,7 +87,8 @@ class Cart(object):
         book_ids = self.cart.keys()
         books = Book.objects.filter(id__in=book_ids)
 
-        cart = self.cart.copy()
+        # Copy each item so the Book objects added below never end up in the session data.
+        cart = {book_id: dict(item) for book_id, item in self.cart.items()}
         for book in books:
             cart[str(book.id)]['book'] = book
 
